@@ -1,0 +1,83 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/vendor/
+/node_modules/
+
+# Runtime and cache
+/var/cache/*
+/var/sessions/*
+/storage/cache/*
+/storage/logs/*
+/storage/tmp/*
+/storage/private/*
+
+# Compiled views
+/var/cache/views/*
+
+# Keep required directories
+!/var/cache/.gitkeep
+!/var/cache/views/.gitkeep
+!/var/sessions/.gitkeep
+!/storage/cache/.gitkeep
+!/storage/logs/.gitkeep
+!/storage/tmp/.gitkeep
+!/storage/private/.gitkeep
+
+# Uploaded files
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+/public/storage/*
+!/public/storage/.gitkeep
+
+# Vite build output
+/public/build/*
+!/public/build/.gitkeep
+
+# Logs
+*.log
+error_log
+
+# Database backups and dumps
+*.sql.gz
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+
+# IDEs
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*.orig
+*.backup
+
+# Archives
+*.zip
+*.tar
+*.tar.gz
+
+# Testing artifacts
+.phpunit.cache/
+.phpunit.result.cache
+/coverage/
+
+# Local development
+.ngrok*
+.php-version

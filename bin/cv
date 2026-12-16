@@ -1,0 +1,69 @@
+#!/usr/bin/env php
+<?php declare(strict_types=1);
+
+$command = $argv[1] ?? 'help';
+if ($command === 'serve') {
+    $host = $argv[2] ?? '127.0.0.1';
+    $port = $argv[3] ?? '8000';
+    passthru(PHP_BINARY . ' -S ' . escapeshellarg($host . ':' . $port) . ' -t ' . escapeshellarg(dirname(__DIR__) . '/public'));
+    exit;
+}
+if ($command === 'version') {
+    echo "CV Framework 0.6.0\n";
+    exit;
+}
+if ($command === 'views:clear') {
+    $dir = dirname(__DIR__) . '/var/cache/views';
+    $count = 0;
+    if (is_dir($dir)) {
+        foreach (glob($dir . '/*.php') ?: [] as $file) {
+            if (is_file($file) && unlink($file))
+                $count++;
+        }
+    }
+    echo "Caché de vistas limpiada: {$count} archivo(s).\n";
+    exit;
+}
+if ($command === 'admin:create') {
+    require dirname(__DIR__) . '/bootstrap/app.php';
+    $name = trim(readline('Nombre del administrador: '));
+    $email = trim(readline('Correo: '));
+    $password = readline('Contraseña (mínimo 12 caracteres): ');
+    if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 12) {
+        fwrite(STDERR, "Datos inválidos. Usa una contraseña de al menos 12 caracteres.\n");
+        exit(1);
+    }
+    try {
+        $db = \App\Services\DB::pdo();
+        $s = $db->prepare('INSERT INTO admins(name,email,password) VALUES(?,?,?)');
+        $s->execute([$name, $email, password_hash($password, PASSWORD_DEFAULT)]);
+        echo "Administrador creado: {$email}\n";
+    } catch (Throwable $e) {
+        fwrite(STDERR, 'No se pudo crear: ' . $e->getMessage() . "\n");
+        exit(1);
+    }
+    exit;
+}
+if ($command === 'orders:expire') {
+    require dirname(__DIR__) . '/bootstrap/app.php';
+    $db = \App\Services\DB::pdo();
+    $db->beginTransaction();
+    try {
+        $q = $db->query("SELECT id FROM orders WHERE status='pending_payment' AND expires_at IS NOT NULL AND expires_at<NOW() ORDER BY id FOR UPDATE");
+        $ids = $q->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($ids as $id) {
+            $db->prepare("UPDATE inventory_units u JOIN order_items i ON i.id=u.reserved_order_item_id SET u.status='available',u.reserved_order_item_id=NULL,u.reserved_at=NULL WHERE i.order_id=? AND u.status='reserved'")->execute([$id]);
+            $db->prepare("UPDATE payments SET status='rejected',rejection_reason='Pedido expirado',reviewed_at=NOW() WHERE order_id=? AND status='pending'")->execute([$id]);
+            $db->prepare("UPDATE orders SET status='cancelled',payment_status='rejected' WHERE id=?")->execute([$id]);
+        }
+        $db->commit();
+        echo count($ids) . " pedidos expirados; inventario liberado.\n";
+    } catch (Throwable $e) {
+        if ($db->inTransaction())
+            $db->rollBack();
+        fwrite(STDERR, $e->getMessage() . "\n");
+        exit(1);
+    }
+    exit;
+}
+echo "CV Framework CLI 0.6.0\nComandos:\n  php bin/cv serve [host] [port]\n  php bin/cv version\n  php bin/cv views:clear\n  php bin/cv admin:create\n  php bin/cv orders:expire\n";
