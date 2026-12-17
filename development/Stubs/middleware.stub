@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{namespace}};
+
+use CV\System\Http\Request;
+use CV\System\Http\Response;
+
+class {{class}}
+{
+    public function handle(Request $request, callable $next): Response
+    {
+        return $next($request);
+    }
+}

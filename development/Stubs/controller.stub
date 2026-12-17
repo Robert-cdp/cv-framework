@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{namespace}};
+
+use CV\System\Http\Request;
+use CV\System\Http\Response;
+
+class {{class}} extends \App\Http\Controllers\Controller
+{
+    public function index(Request $request): Response
+    {
+        return $this->json(['message' => '{{class}} ready']);
+    }
+}

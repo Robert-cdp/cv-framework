@@ -1,0 +1,10 @@
+{
+    "name": "cv/framework",
+    "repository": "https://github.com/Robert-cdp/cv-framework",
+    "version": "0.6.0",
+    "managed_paths": [
+        "system",
+        "bin/cv",
+        "development"
+    ]
+}
